@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CALL II Lab: Design &amp; Barista English</title>
+<style>
+:root{--ink:#1e1b4b;--sky:#0ea5e9;--pink:#ec4899;--lime:#65a30d;--sun:#fbbf24;--red:#dc2626;--card:#fff}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;padding:14px;
+background:linear-gradient(135deg,#bae6fd,#fbcfe8 55%,#fde68a)}
+.wrap{max-width:960px;margin:0 auto}
+header{background:var(--ink);color:#fff;border-radius:22px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(1.3rem,4vw,2rem);line-height:1.15}
+header p{opacity:.85;font-size:.95rem;margin-top:4px}
+.score{background:var(--sun);color:var(--ink);border-radius:16px;padding:8px 18px;font-weight:800;font-size:1.2rem}
+.score.pop{animation:pop .4s}
+.bar{height:10px;background:#ffffff40;border-radius:9px;overflow:hidden;flex-basis:100%}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--sky));transition:width .6s}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+nav button{font:inherit;font-weight:700;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;padding:10px 4px;cursor:pointer;transition:.2s}
+nav button:hover{transform:translateY(-3px)}
+nav button.on{background:var(--pink);color:#fff}
+nav button.ok::after{content:" ✓";color:var(--lime)}
+nav button.on.ok::after{color:#fff}
+section{display:none;background:var(--card);border-radius:22px;padding:20px;box-shadow:0 8px 0 #1e1b4b22}
+section.on{display:block;animation:in .4s}
+h2{font-size:1.4rem;margin-bottom:4px}
+.hint{opacity:.75;margin-bottom:14px}
+button:focus-visible{outline:4px solid var(--sky);outline-offset:2px}
+.act{font:inherit;font-weight:800;border:none;border-radius:14px;padding:11px 20px;cursor:pointer;background:var(--sky);color:#fff;transition:.2s}
+.act:hover{transform:scale(1.05)}.act.alt{background:var(--ink)}
+.msg{margin-top:14px;font-weight:800;min-height:1.4em}
+.msg.good{color:var(--lime)}.msg.bad{color:var(--red)}
+/* flip cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fc{perspective:700px;height:150px;border:none;background:none;cursor:pointer;font:inherit;padding:0}
+.fi{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.fc.flip .fi{transform:rotateY(180deg)}
+.fc .f,.fc .b{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center}
+.fc .f{color:#fff;font-weight:800;font-size:1.05rem}.fc .f span{font-size:2.2rem}
+.fc .b{background:#fff;border:3px solid var(--ink);transform:rotateY(180deg);font-size:.88rem;font-weight:600}
+/* match */
+.cols{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.cols div{display:flex;flex-direction:column;gap:8px}
+.it{font:inherit;text-align:left;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:10px;cursor:pointer;transition:.2s}
+.it.term{font-weight:800}
+.it:hover{background:#e0f2fe}.it.sel{background:var(--sun);transform:scale(1.03)}
+.it.done{background:var(--lime);color:#fff;border-color:var(--lime);pointer-events:none}
+.it.shake{animation:shake .4s;border-color:var(--red)}
+/* order */
+.pool,.seq{display:flex;flex-direction:column;gap:8px;min-height:60px;padding:10px;border-radius:16px}
+.pool{background:#f1f5f9}.seq{background:#e0f2fe;counter-reset:n}
+.seq .it::before{counter-increment:n;content:counter(n) ". ";font-weight:800}
+.it.right{background:var(--lime);color:#fff;border-color:var(--lime)}.it.wrong{background:var(--red);color:#fff;border-color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+h3{margin-bottom:6px;font-size:1rem}
+/* quiz */
+.opt{display:block;width:100%;margin-top:8px}
+.q{font-size:1.15rem;font-weight:800}
+.qn{font-weight:700;opacity:.7;margin-bottom:6px}
+.big{font-size:2.4rem;text-align:center;margin:10px 0}
+.conf{position:fixed;top:-20px;font-size:1.6rem;pointer-events:none;z-index:9;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+@keyframes pop{50%{transform:scale(1.3)}}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(max-width:640px){.cols,.two{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}nav button{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>☕ CALL II Lab: Design &amp; Barista English</h1><p>Designing Effective TEFL Materials · Graphic Design &amp; Interface Principles</p></div>
+ <div class="score">⭐ <span id="score">0</span> pts</div>
+ <div class="bar"><div id="bar"></div></div>
+</header>
+<nav>
+ <button data-tab="learn" class="on">🎨 Learn</button>
+ <button data-tab="match">☕ Vocabulary</button>
+ <button data-tab="order">🔢 V60 Steps</button>
+ <button data-tab="quiz">❓ Quiz</button>
+</nav>
+
+<section id="s-learn" class="on">
+ <h2>Why design matters in TEFL</h2><p class="hint">Tap each card to flip it. Flip them all to complete this part.</p>
+ <div class="grid" id="cards"></div><p class="msg" id="m-learn"></p>
+</section>
+
+<section id="s-match">
+ <h2>Barista vocabulary</h2><p class="hint">Tap a word, then tap its meaning. “Know the terms. Brew with confidence.”</p>
+ <div class="cols"><div id="terms"></div><div id="defs"></div></div>
+ <p class="msg" id="m-match"></p><button class="act alt" id="r-match">🔄 Restart</button>
+</section>
+
+<section id="s-order">
+ <h2>Brewing coffee with a V60</h2><p class="hint">Tap the steps in the correct order, then press Check. Tap a step in your list to remove it.</p>
+ <div class="two"><div><h3>Steps</h3><div class="pool" id="pool"></div></div><div><h3>Your order</h3><div class="seq" id="seq"></div></div></div>
+ <p class="msg" id="m-order"></p>
+ <button class="act" id="chk">✅ Check</button> <button class="act alt" id="r-order">🔄 Restart</button>
+</section>
+
+<section id="s-quiz"><div id="quiz"></div></section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+let score=0,done={};
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+function add(n){score+=n;const s=$('#score');s.textContent=score;const p=s.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+function say(id,t,c){const m=$(id);m.textContent=t;m.className='msg '+(c||'')}
+function burst(){for(let i=0;i<28;i++){const e=document.createElement('span');e.className='conf';e.textContent=['🎉','☕','⭐','🎨','🫘'][i%5];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
+function finish(k){if(done[k])return;done[k]=1;document.querySelector('[data-tab="'+k+'"]').classList.add('ok');$('#bar').style.width=Object.keys(done).length*25+'%';burst()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));
+ b.classList.add('on');$('#s-'+b.dataset.tab).classList.add('on')});
+
+/* 1. LEARN */
+const cards=[
+['🧠','Memory','Good visuals help students remember new words and ideas.','#6366f1'],
+['📚','Comprehension','Clear design makes the message easier to understand.','#0ea5e9'],
+['⚡','Engagement','Attractive materials keep learners interested and motivated.','#ec4899'],
+['🧩','Cognitive Load','Less clutter means less mental effort for students.','#65a30d'],
+['🌍','Cultural','Images and examples should fit the learners’ cultural context.','#f97316'],
+['♿','Accessibility','Materials should work for every learner.','#7c3aed'],
+['🎨','Color','Contrast · Psychology · Accessibility','#dc2626'],
+['🔤','Typography','Sans-serif or serif · Hierarchy · Limit fonts','#0d9488'],
+['📐','Layout','Use white space to organize content.','#2563eb'],
+['🖼️','Imagery','High quality · Relevance','#c026d3']];
+let flipped=0;
+cards.forEach(c=>{const b=document.createElement('button');b.className='fc';
+ b.innerHTML=`<div class="fi"><div class="f" style="background:${c[3]}"><span>${c[0]}</span>${c[1]}</div><div class="b"><b>${c[1]}</b>${c[2]}</div></div>`;
+ b.onclick=()=>{if(!b.classList.contains('flip')){b.classList.add('flip');b.dataset.s=1;flipped++;add(5);
+  if(flipped==cards.length){say('#m-learn','🎉 You explored every card! +bonus','good');add(10);finish('learn')}}
+  else b.classList.remove('flip')};
+ $('#cards').appendChild(b)});
+
+/* 2. MATCH */
+const voc=[
+['Espresso','A strong shot of coffee made by forcing hot water through finely-ground coffee.'],
+['Tamping','Firmly pressing ground coffee into the portafilter to ensure an even extraction.'],
+['Steaming','Heating milk with steam to create microfoam for lattes and cappuccinos.'],
+['Grinder','A machine that crushes coffee beans into ground coffee. Grind size affects flavor.'],
+['Portafilter','The metal handle that holds the coffee grounds before brewing espresso.'],
+['Latte','A drink made with espresso and steamed milk, topped with a little foam.']];
+let selT=null,matched=0;
+function initMatch(){
+ selT=null;matched=0;say('#m-match','');
+ $('#terms').innerHTML='';$('#defs').innerHTML='';
+ voc.forEach((v,i)=>{const b=document.createElement('button');b.className='it term';b.textContent=v[0];b.dataset.i=i;
+  b.onclick=()=>{if(selT)selT.classList.remove('sel');selT=b;b.classList.add('sel')};$('#terms').appendChild(b)});
+ shuffle(voc.map((v,i)=>i)).forEach(i=>{const b=document.createElement('button');b.className='it';b.textContent=voc[i][1];
+  b.onclick=()=>{
+   if(!selT){say('#m-match','👆 Choose a word first.','bad');return}
+   if(selT.dataset.i==i){selT.classList.remove('sel');selT.classList.add('done');b.classList.add('done');selT=null;matched++;add(10);
+    say('#m-match','✅ Correct! '+matched+' / '+voc.length,'good');
+    if(matched==voc.length){say('#m-match','🎉 Perfect! You know the barista vocabulary.','good');finish('match')}}
+   else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say('#m-match','❌ Not that one. Try again!','bad')}};
+  $('#defs').appendChild(b)})}
+$('#r-match').onclick=initMatch;initMatch();
+
+/* 3. ORDER */
+const steps=['⚖️ Weigh 15–18 g of coffee beans','⚙️ Grind the beans medium-fine','💧 Rinse the paper filter to remove any paper taste','🫖 Pour just enough water to wet the grounds','☕ Enjoy your brewed coffee'];
+let picked=[],pool=[];
+function drawOrder(){
+ const P=$('#pool'),S=$('#seq');P.innerHTML='';S.innerHTML='';
+ pool.forEach(i=>{if(picked.includes(i))return;const b=document.createElement('button');b.className='it';b.textContent=steps[i];
+  b.onclick=()=>{picked.push(i);say('#m-order','');drawOrder()};P.appendChild(b)});
+ picked.forEach(i=>{const b=document.createElement('button');b.className='it';b.textContent=steps[i];b.dataset.i=i;
+  b.onclick=()=>{picked=picked.filter(x=>x!=i);say('#m-order','');drawOrder()};S.appendChild(b)})}
+function initOrder(){picked=[];pool=shuffle(steps.map((s,i)=>i));say('#m-order','');drawOrder()}
+$('#chk').onclick=()=>{
+ if(picked.length<steps.length){say('#m-order','👆 Place all '+steps.length+' steps first.','bad');return}
+ let ok=0;[...$('#seq').children].forEach((b,pos)=>{const r=picked[pos]==pos;b.classList.add(r?'right':'wrong');if(r)ok++});
+ if(ok==steps.length){say('#m-order','🎉 Perfect order! +20','good');add(20);finish('order')}
+ else say('#m-order','You have '+ok+' / '+steps.length+' in the right place. Red steps need to move. Press Restart to try again.','bad')};
+$('#r-order').onclick=initOrder;initOrder();
+
+/* 4. QUIZ */
+const qs=[
+['Who said “Good design is clear thinking made visible”?',['Steve Jobs','Edward Tufte','Don Norman'],1,'It is a quote by Edward Tufte.'],
+['Which color choice helps learners read best?',['Light gray text on white','High contrast text and background','Many bright colors together'],1,'High contrast supports reading and accessibility.'],
+['How many fonts should a TEFL material use?',['As many as possible','Only a few (limit fonts)','A different font per line'],1,'Limiting fonts keeps the layout consistent and clear.'],
+['What does white space do?',['Wastes paper','Gives the eyes room to rest and organizes content','Hides the text'],1,'White space is a layout tool that reduces overload.'],
+['Which is a common design mistake?',['Clear hierarchy','High-quality images','Tiny fonts'],2,'Tiny fonts are hard to read, especially on screens.'],
+['Using the same templates and style guides is part of…',['Consistency','Overloading','Low resolution'],0,'Consistency is an interface design principle.']];
+let qi=0,qs_score=0;
+function drawQ(){
+ const box=$('#quiz');
+ if(qi>=qs.length){box.innerHTML=`<h2>Quiz complete!</h2><div class="big">${qs_score>=5?'🏆':qs_score>=3?'👏':'💪'}</div><p class="q" style="text-align:center">You got ${qs_score} / ${qs.length} correct.</p><p class="msg"></p><button class="act" id="again">🔄 Play again</button>`;
+  $('#again').onclick=()=>{qi=0;qs_score=0;drawQ()};finish('quiz');return}
+ const q=qs[qi];
+ box.innerHTML=`<p class="qn">Question ${qi+1} of ${qs.length}</p><p class="q">${q[0]}</p>`;
+ q[1].forEach((o,i)=>{const b=document.createElement('button');b.className='it opt';b.textContent=o;
+  b.onclick=()=>{box.querySelectorAll('.opt').forEach(x=>x.style.pointerEvents='none');
+   if(i==q[2]){b.classList.add('right');qs_score++;add(10);say('#fb','✅ Correct! '+q[3],'good')}
+   else{b.classList.add('wrong','shake');box.querySelectorAll('.opt')[q[2]].classList.add('right');say('#fb','❌ Not quite. '+q[3],'bad')}
+   $('#nx').style.display='inline-block'};box.appendChild(b)});
+ box.insertAdjacentHTML('beforeend','<p class="msg" id="fb"></p><button class="act" id="nx" style="display:none">Next ➜</button>');
+ $('#nx').onclick=()=>{qi++;drawQ()}}
+drawQ();
+</script>
+</body>
+</html>
